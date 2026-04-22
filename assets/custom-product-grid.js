@@ -2,7 +2,9 @@
 // auth : mustafa egeh
 // section: custom product grid 
 
-// responsibilities :
+// ----------------------------------------------------------------------
+
+//  responsibilities :
 // 1. open popup when "+" is clicked on products card
 // 2. fatch live product data from /products/handle.js using the window.Shopify.theme.products
 // 3. populate popup dynamically with product data (image, price, options, description)
@@ -76,3 +78,25 @@ async function openPopup(handle){
 
   
 })
+
+// ---------------------------------------------------------------
+
+// . FETCH PRODUCT
+//      Hits Shopify's product JSON endpoint.
+//      Returns the full product object including all variants.
+//      @param  {string} handle  – Shopify product handle (slug)
+//      @return {Promise<Object>}
+
+async function fetchProduct(handle) {
+    const res = await fetch('/products/' + handle + '.js', {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    });
+ 
+    if (!res.ok) {
+      throw new Error('Product fetch failed – HTTP ' + res.status);
+    }
+ 
+    return res.json();
+  }
+//  ---------------------------------------------------------------
