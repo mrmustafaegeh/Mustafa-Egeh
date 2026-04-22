@@ -1,0 +1,599 @@
+{% comment %}
+  ===========================================================================
+  Section:     custom-banner.liquid
+  Author:      Mustafa Egeh
+  Description:
+    Hero banner section for Ecomexperts hiring test.
+    Includes:
+      - Navigation bar: logo (left), tagline (center), animated CTA (right)
+      - Hero area: sketch background image, heading, subheading, CTA button
+      - Bottom tagline strip
+    All text is fully editable from the Shopify theme customizer.
+    Button hover animation: background color slides in from LEFT → RIGHT.
+    No jQuery — vanilla CSS transitions only for animations.
+  ===========================================================================
+{% endcomment %}
+
+{%- liquid
+  assign logo_text      = section.settings.logo_text
+  assign nav_tagline    = section.settings.nav_tagline
+  assign nav_btn_text   = section.settings.nav_button_text
+  assign nav_btn_url    = section.settings.nav_button_url
+  assign bg_image       = section.settings.background_image
+  assign heading        = section.settings.heading
+  assign subheading     = section.settings.subheading
+  assign hero_btn_text  = section.settings.hero_button_text
+  assign hero_btn_url   = section.settings.hero_button_url
+  assign strip_text     = section.settings.strip_text
+-%}
+
+<section class="cb" id="cb-{{ section.id }}" aria-label="Hero Banner">
+
+  <!-- ============================================================
+       NAVIGATION BAR
+       Layout: [Logo] .... [Tagline] .... [CTA Button]
+  ============================================================ -->
+  <nav class="cb__nav" aria-label="Site navigation">
+
+    <!-- Hamburger icon — visible on mobile only -->
+    <button
+      class="cb__hamburger"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="cb-mobile-menu-{{ section.id }}"
+    >
+      <span class="cb__hamburger-line"></span>
+      <span class="cb__hamburger-line"></span>
+      <span class="cb__hamburger-line"></span>
+    </button>
+
+    <!-- Brand / Logo text -->
+    <a href="{{ routes.root_url }}" class="cb__logo" aria-label="{{ logo_text }} — go to homepage">
+      {{ logo_text }}
+    </a>
+
+    <!-- Center tagline — hidden on mobile -->
+    <p class="cb__nav-tagline" aria-hidden="true">{{ nav_tagline }}</p>
+
+    <!-- Nav CTA: Yellow bg → black slides in on hover -->
+    <a href="{{ nav_btn_url }}" class="cb__btn cb__btn--yellow">
+      <span class="cb__btn-slide" aria-hidden="true"></span>
+      <span class="cb__btn-label">{{ nav_btn_text }}</span>
+      <span class="cb__btn-arrow" aria-hidden="true">&#x2192;</span>
+    </a>
+
+  </nav>
+
+  <!-- ============================================================
+       HERO AREA
+       Background: full-bleed sketch illustration image
+       Content: heading + subheading + CTA — left aligned
+  ============================================================ -->
+  <div class="cb__hero" role="banner">
+
+    <!-- Background sketch illustration -->
+    <div class="cb__hero-bg" aria-hidden="true">
+      {%- if bg_image != blank -%}
+        {{
+          bg_image
+          | image_url: width: 1920
+          | image_tag:
+            class: 'cb__hero-bg-img',
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: ''
+        }}
+      {%- else -%}
+        <!-- Fallback placeholder when no image is set in customizer -->
+        <div class="cb__hero-bg-placeholder" aria-hidden="true"></div>
+      {%- endif -%}
+    </div>
+
+    <!-- Text content — left side -->
+    <div class="cb__hero-content">
+      <h1 class="cb__heading">{{ heading }}</h1>
+      <p class="cb__subheading">{{ subheading }}</p>
+
+      <!-- Hero CTA: Black bg → yellow slides in on hover -->
+      <a href="{{ hero_btn_url }}" class="cb__btn cb__btn--black">
+        <span class="cb__btn-slide" aria-hidden="true"></span>
+        <span class="cb__btn-label">{{ hero_btn_text }}</span>
+        <span class="cb__btn-arrow" aria-hidden="true">&#x2192;</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- ============================================================
+       BOTTOM STRIP — Sustainability tagline
+  ============================================================ -->
+  <div class="cb__strip" role="complementary" aria-label="Brand tagline">
+    <p class="cb__strip-text">{{ strip_text }}</p>
+  </div>
+
+</section>
+
+<!-- ============================================================
+     STYLES
+     Scoped to #cb-{{ section.id }} to avoid conflicts with Dawn
+============================================================ -->
+<style>
+  /* ----------------------------------------------------------
+     CSS Custom Properties — all design tokens in one place
+  ---------------------------------------------------------- */
+  #cb-{{ section.id }} {
+    --cb-black:         #000000;
+    --cb-white:         #ffffff;
+    --cb-yellow:        #f5e642;
+    --cb-nav-h:         72px;
+    --cb-hero-min-h:    88vh;
+    --cb-font:          'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --cb-ease:          cubic-bezier(0.4, 0, 0.2, 1);
+    --cb-duration:      0.38s;
+  }
+
+  /* ----------------------------------------------------------
+     Section reset
+  ---------------------------------------------------------- */
+  .cb {
+    position: relative;
+    width: 100%;
+    font-family: var(--cb-font);
+    background-color: var(--cb-white);
+    overflow: hidden;
+    /* Reset any Dawn theme margin/padding on sections */
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* ----------------------------------------------------------
+     NAVIGATION
+  ---------------------------------------------------------- */
+  .cb__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--cb-nav-h);
+    padding: 0 40px;
+    background-color: var(--cb-white);
+    border-bottom: 1px solid #e8e8e8;
+    position: relative;
+    z-index: 20;
+  }
+
+  /* Logo */
+  .cb__logo {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--cb-black);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Center tagline — absolutely centered so it doesn't push buttons */
+  .cb__nav-tagline {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    color: var(--cb-black);
+    margin: 0;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Hamburger — hidden on desktop */
+  .cb__hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px 4px;
+    flex-shrink: 0;
+  }
+
+  .cb__hamburger-line {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background-color: var(--cb-black);
+    transition: transform var(--cb-duration) var(--cb-ease),
+                opacity var(--cb-duration) var(--cb-ease);
+  }
+
+  /* Hamburger open state — transforms into X */
+  .cb__hamburger[aria-expanded="true"] .cb__hamburger-line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .cb__hamburger[aria-expanded="true"] .cb__hamburger-line:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  .cb__hamburger[aria-expanded="true"] .cb__hamburger-line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* ----------------------------------------------------------
+     SHARED BUTTON STYLES
+     Both buttons use the same slide-from-left technique.
+     A .cb__btn-slide span sits behind the label,
+     starts off-screen (translateX(-101%)) and slides to 0 on hover.
+  ---------------------------------------------------------- */
+  .cb__btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 28px;
+    font-family: var(--cb-font);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    overflow: hidden;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    white-space: nowrap;
+    /* Text color transition */
+    transition: color var(--cb-duration) var(--cb-ease);
+  }
+
+  /* Focus visible ring for accessibility */
+  .cb__btn:focus-visible {
+    outline: 3px solid var(--cb-yellow);
+    outline-offset: 2px;
+  }
+
+  /* The sliding background element */
+  .cb__btn-slide {
+    position: absolute;
+    inset: 0;
+    transform: translateX(-101%);
+    transition: transform var(--cb-duration) var(--cb-ease);
+    z-index: 0;
+    will-change: transform;
+  }
+
+  /* Keep label and arrow above the slide */
+  .cb__btn-label,
+  .cb__btn-arrow {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Trigger slide on hover */
+  .cb__btn:hover .cb__btn-slide {
+    transform: translateX(0);
+  }
+
+  /* ----------------------------------------------------------
+     BUTTON VARIANT — Yellow (nav "CHOOSE GIFT")
+     Default: yellow background, black text
+     Hover:   black slides in → text becomes white
+  ---------------------------------------------------------- */
+  .cb__btn--yellow {
+    background-color: var(--cb-yellow);
+    color: var(--cb-black);
+  }
+
+  .cb__btn--yellow .cb__btn-slide {
+    background-color: var(--cb-black);
+  }
+
+  .cb__btn--yellow:hover {
+    color: var(--cb-white);
+  }
+
+  /* ----------------------------------------------------------
+     BUTTON VARIANT — Black (hero "SHOP NOW")
+     Default: black background, white text
+     Hover:   yellow slides in → text becomes black
+  ---------------------------------------------------------- */
+  .cb__btn--black {
+    background-color: var(--cb-black);
+    color: var(--cb-white);
+  }
+
+  .cb__btn--black .cb__btn-slide {
+    background-color: var(--cb-yellow);
+  }
+
+  .cb__btn--black:hover {
+    color: var(--cb-black);
+  }
+
+  /* ----------------------------------------------------------
+     HERO
+  ---------------------------------------------------------- */
+  .cb__hero {
+    position: relative;
+    min-height: var(--cb-hero-min-h);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  /* Background image — fills the full hero, positioned right so
+     illustrations show on the right while text sits on the left */
+  .cb__hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .cb__hero-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+  }
+
+  /* Fallback placeholder (shown in customizer before image is set) */
+  .cb__hero-bg-placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: #f7f7f7;
+    background-image: repeating-linear-gradient(
+      45deg,
+      #ebebeb 0,
+      #ebebeb 1px,
+      transparent 0,
+      transparent 50%
+    );
+    background-size: 14px 14px;
+  }
+
+  /* Text content — left side */
+  .cb__hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+    padding: 80px 60px;
+    max-width: 480px;
+  }
+
+  /* Heading */
+  .cb__heading {
+    font-size: clamp(48px, 6.5vw, 88px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: var(--cb-black);
+    margin: 0;
+    /* Text has slight white backing so it reads over the illustration */
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.6), -2px -2px 0 rgba(255,255,255,0.6);
+  }
+
+  /* Subheading */
+  .cb__subheading {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--cb-black);
+    margin: 0;
+    max-width: 360px;
+    background-color: rgba(255,255,255,0.75);
+    padding: 4px 0;
+  }
+
+  /* ----------------------------------------------------------
+     BOTTOM STRIP
+  ---------------------------------------------------------- */
+  .cb__strip {
+    background-color: var(--cb-white);
+    border-top: 1px solid #e8e8e8;
+    padding: 16px 40px;
+    text-align: center;
+  }
+
+  .cb__strip-text {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cb-black);
+    margin: 0;
+  }
+
+  /* ----------------------------------------------------------
+     RESPONSIVE — MOBILE (≤768px)
+  ---------------------------------------------------------- */
+  @media screen and (max-width: 768px) {
+
+    /* Nav: show hamburger, center logo */
+    .cb__nav {
+      padding: 0 16px;
+      justify-content: space-between;
+    }
+
+    .cb__hamburger {
+      display: flex;
+    }
+
+    .cb__logo {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+    }
+
+    .cb__nav-tagline {
+      display: none;
+    }
+
+    /* Hide nav CTA on mobile — replaced by hero button */
+    .cb__nav .cb__btn--yellow {
+      display: none;
+    }
+
+    /* Hero — image above, text below */
+    .cb__hero {
+      min-height: 75vh;
+      align-items: flex-end;
+    }
+
+    .cb__hero-bg-img {
+      object-position: center top;
+    }
+
+    .cb__hero-content {
+      padding: 32px 20px;
+      max-width: 100%;
+      background-color: rgba(255, 255, 255, 0.93);
+      gap: 20px;
+      width: 100%;
+    }
+
+    .cb__heading {
+      font-size: 36px;
+      text-shadow: none;
+    }
+
+    .cb__subheading {
+      font-size: 14px;
+      background: transparent;
+      max-width: 100%;
+    }
+
+    /* Full-width button on mobile */
+    .cb__btn--black {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Strip */
+    .cb__strip {
+      padding: 12px 16px;
+    }
+
+    .cb__strip-text {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+    }
+  }
+</style>
+
+<!-- ============================================================
+     JAVASCRIPT
+     Handles: hamburger toggle (mobile nav)
+     No jQuery — vanilla JS only.
+============================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  /**
+   * Custom Banner — Mobile hamburger toggle
+   * Toggles aria-expanded on the button for accessibility.
+   * Extend this block if a mobile drawer/menu is added later.
+   */
+  const sectionEl   = document.getElementById('cb-{{ section.id }}');
+  const hamburgerEl = sectionEl && sectionEl.querySelector('.cb__hamburger');
+
+  if (!hamburgerEl) return;
+
+  hamburgerEl.addEventListener('click', function () {
+    const isOpen = this.getAttribute('aria-expanded') === 'true';
+    this.setAttribute('aria-expanded', String(!isOpen));
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Custom Banner",
+  "tag": "section",
+  "class": "custom-banner-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "— Navigation Bar"
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Brand / Logo text",
+      "default": "TISSO VISON",
+      "info": "Displayed in the top-left of the navigation."
+    },
+    {
+      "type": "text",
+      "id": "nav_tagline",
+      "label": "Navigation center tagline",
+      "default": "Find the ideal gift for your loved ones.",
+      "info": "Short tagline shown centered in the nav bar (hidden on mobile)."
+    },
+    {
+      "type": "text",
+      "id": "nav_button_text",
+      "label": "Nav CTA button text",
+      "default": "CHOOSE GIFT"
+    },
+    {
+      "type": "url",
+      "id": "nav_button_url",
+      "label": "Nav CTA button link"
+    },
+    {
+      "type": "header",
+      "content": "— Hero Section"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background sketch illustration",
+      "info": "Upload the line-art background image from Figma. Recommended: 1920×1080px or larger."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main heading",
+      "default": "The Gift Guide"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading / Description",
+      "default": "Discover Joy: Your Ultimate Holiday Gift Destination. Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season."
+    },
+    {
+      "type": "text",
+      "id": "hero_button_text",
+      "label": "Hero button text",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "hero_button_url",
+      "label": "Hero button link"
+    },
+    {
+      "type": "header",
+      "content": "— Bottom Strip"
+    },
+    {
+      "type": "text",
+      "id": "strip_text",
+      "label": "Bottom strip text",
+      "default": "SUSTAINABLE, ETHICALLY MADE CLOTHES IN SIZES XXS TO 6XL"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Banner",
+      "category": "Custom Sections"
+    }
+  ]
+}
+{% endschema %}
