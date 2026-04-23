@@ -1,0 +1,383 @@
+/*
+ * custom-banner.css
+ * Author : Mustafa Egeh
+ * Section: Custom Banner (Hero + Nav)
+ * ─────────────────────────────────────────────────────────
+ * Contents:
+ *  1. CSS Variables
+ *  2. Section Reset
+ *  3. Navigation
+ *  4. Hamburger (mobile)
+ *  5. Shared Button + Slide Animation
+ *  6. Yellow Button (CHOOSE GIFT)
+ *  7. Black Button (SHOP NOW)
+ *  8. Hero Area
+ *  9. Bottom Strip
+ * 10. Responsive (≤768px)
+ */
+
+/* ─────────────────────────────────────────
+   1. CSS Variables
+───────────────────────────────────────── */
+.cb-section {
+  --cb-black    : #000000;
+  --cb-white    : #ffffff;
+  --cb-yellow   : #F5E03B;
+  --cb-nav-h    : 70px;
+  --cb-font     : 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --cb-ease     : cubic-bezier(0.4, 0, 0.2, 1);
+  --cb-speed    : 0.38s;
+}
+
+/* ─────────────────────────────────────────
+   2. Section Reset
+   Removes any Dawn theme margin/padding
+───────────────────────────────────────── */
+.cb-section {
+  position: relative;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: var(--cb-font);
+  background-color: var(--cb-white);
+  overflow: hidden;
+}
+
+/* ─────────────────────────────────────────
+   3. Navigation
+───────────────────────────────────────── */
+.cb-nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--cb-nav-h);
+  padding: 0 40px;
+  background-color: var(--cb-white);
+  border-bottom: 1px solid #e8e8e8;
+}
+
+/* Logo – left */
+.cb-nav__logo {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--cb-black);
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* Tagline – absolutely centred so it never pushes the CTA */
+.cb-nav__tagline {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  color: var(--cb-black);
+  margin: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* ─────────────────────────────────────────
+   4. Hamburger (mobile only)
+───────────────────────────────────────── */
+.cb-nav__hamburger {
+  display: none;          /* shown via media query */
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px 4px;
+  flex-shrink: 0;
+}
+
+.cb-nav__hamburger-line {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background-color: var(--cb-black);
+  transition:
+    transform var(--cb-speed) var(--cb-ease),
+    opacity   var(--cb-speed) var(--cb-ease);
+}
+
+/* Animated X when open */
+.cb-nav__hamburger[aria-expanded="true"] .cb-nav__hamburger-line:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.cb-nav__hamburger[aria-expanded="true"] .cb-nav__hamburger-line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.cb-nav__hamburger[aria-expanded="true"] .cb-nav__hamburger-line:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* ─────────────────────────────────────────
+   5. Shared Button + Slide Animation
+   Both buttons use a ::before-style span
+   that slides in from LEFT on hover.
+───────────────────────────────────────── */
+.cb-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 32px;
+  font-family: var(--cb-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  /* Colour transition for text when fill slides over */
+  transition: color var(--cb-speed) var(--cb-ease);
+}
+
+/* Accessibility – keyboard focus ring */
+.cb-btn:focus-visible {
+  outline: 3px solid var(--cb-yellow);
+  outline-offset: 2px;
+}
+
+/* The sliding fill element */
+.cb-btn__fill {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-101%);
+  transition: transform var(--cb-speed) var(--cb-ease);
+  z-index: 0;
+  will-change: transform;
+}
+
+/* Text and arrow sit above the fill */
+.cb-btn__text,
+.cb-btn__arrow {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+/* Trigger the fill slide on hover */
+.cb-btn:hover .cb-btn__fill,
+.cb-btn:focus-visible .cb-btn__fill {
+  transform: translateX(0);
+}
+
+/* ─────────────────────────────────────────
+   6. Yellow Button  →  CHOOSE GIFT (nav)
+   Default : yellow bg, black text
+   Hover   : black fill slides in, text white
+───────────────────────────────────────── */
+.cb-btn--yellow {
+  background-color: var(--cb-yellow);
+  color: var(--cb-black);
+}
+
+.cb-btn--yellow .cb-btn__fill {
+  background-color: var(--cb-black);
+}
+
+.cb-btn--yellow:hover,
+.cb-btn--yellow:focus-visible {
+  color: var(--cb-white);
+}
+
+/* ─────────────────────────────────────────
+   7. Black Button  →  SHOP NOW (hero)
+   Default : black bg, white text
+   Hover   : yellow fill slides in, text black
+───────────────────────────────────────── */
+.cb-btn--black {
+  background-color: var(--cb-black);
+  color: var(--cb-white);
+}
+
+.cb-btn--black .cb-btn__fill {
+  background-color: var(--cb-yellow);
+}
+
+.cb-btn--black:hover,
+.cb-btn--black:focus-visible {
+  color: var(--cb-black);
+}
+
+/* ─────────────────────────────────────────
+   8. Hero Area
+───────────────────────────────────────── */
+.cb-hero {
+  position: relative;
+  min-height: 88vh;
+  display: flex;
+  align-items: flex-end;   /* content sits at bottom-left like Figma */
+  overflow: hidden;
+}
+
+/* Background image layer */
+.cb-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.cb-hero__bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Fallback shown before image is uploaded in customizer */
+.cb-hero__bg-placeholder {
+  width: 100%;
+  height: 100%;
+  background-color: #f4f4f4;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      #e8e8e8 0,
+      #e8e8e8 1px,
+      transparent 0,
+      transparent 50%
+    );
+  background-size: 12px 12px;
+}
+
+/* Text content – lower-left quadrant */
+.cb-hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 64px 60px;
+  max-width: 520px;
+}
+
+/* H1 heading */
+.cb-hero__heading {
+  font-size: clamp(52px, 7vw, 90px);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--cb-black);
+  margin: 0;
+}
+
+/* Sub-description */
+.cb-hero__sub {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--cb-black);
+  margin: 0;
+  max-width: 380px;
+}
+
+/* ─────────────────────────────────────────
+   9. Bottom Strip
+───────────────────────────────────────── */
+.cb-strip {
+  background-color: var(--cb-white);
+  border-top: 1px solid #e8e8e8;
+  padding: 18px 40px;
+  text-align: center;
+}
+
+.cb-strip__text {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--cb-black);
+  margin: 0;
+}
+
+/* ─────────────────────────────────────────
+   10. Responsive – Mobile (≤768px)
+───────────────────────────────────────── */
+@media screen and (max-width: 768px) {
+
+  /* Show hamburger, centre logo */
+  .cb-nav {
+    padding: 0 16px;
+    justify-content: space-between;
+  }
+
+  .cb-nav__hamburger {
+    display: flex;
+  }
+
+  .cb-nav__logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+  }
+
+  .cb-nav__tagline {
+    display: none;
+  }
+
+  /* Hide nav CTA – hero button serves as primary CTA on mobile */
+  .cb-nav__cta {
+    display: none;
+  }
+
+  /* Hero – shorter, full-bleed image */
+  .cb-hero {
+    min-height: 70vh;
+    align-items: flex-end;
+  }
+
+  .cb-hero__bg-img {
+    object-position: center top;
+  }
+
+  /* Content panel overlays bottom of image */
+  .cb-hero__content {
+    padding: 28px 20px;
+    max-width: 100%;
+    width: 100%;
+    gap: 16px;
+    background-color: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(2px);
+  }
+
+  .cb-hero__heading {
+    font-size: clamp(36px, 10vw, 52px);
+  }
+
+  .cb-hero__sub {
+    font-size: 13px;
+    max-width: 100%;
+  }
+
+  /* Full-width SHOP NOW on mobile */
+  .cb-hero__content .cb-btn--black {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cb-strip {
+    padding: 14px 16px;
+  }
+
+  .cb-strip__text {
+    font-size: 8px;
+    letter-spacing: 0.18em;
+  }
+}

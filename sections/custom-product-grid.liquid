@@ -21,76 +21,81 @@
   ===========================================================================
 {% endcomment %}
 
+{{ 'custom-product-grid.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'custom-product-grid.js' | asset_url }}" defer="defer"></script>
+
 <!-- ============================================================
      PRODUCT GRID SECTION
 ============================================================ -->
-<section class="cpg" id="cpg-{{ section.id }}" aria-label="Product Grid">
+<section 
+  class="cpg-section" 
+  id="cpg-{{ section.id }}" 
+  aria-label="Product Grid"
+  data-section-id="custom-product-grid"
+>
 
   <!-- Section heading -->
-  <div class="cpg__header">
-    <p class="cpg__eyebrow">{{ section.settings.eyebrow_text }}</p>
-    <h2 class="cpg__heading">{{ section.settings.heading }}</h2>
+  <div class="cpg-section__header">
+    <p class="cpg-section__eyebrow">{{ section.settings.eyebrow_text }}</p>
+    <h2 class="cpg-section__heading">{{ section.settings.heading }}</h2>
   </div>
 
   <!-- 6-column product grid -->
-  <div class="cpg__grid" role="list" aria-label="Product collection">
+  <div class="cpg-grid" role="list" aria-label="Product collection">
 
     {%- for block in section.blocks -%}
       {%- assign product = block.settings.product -%}
 
       <div
-        class="cpg__card"
+        class="cpg-card"
         role="listitem"
         {{ block.shopify_attributes }}
-        data-product-handle="{{ product.handle }}"
       >
         {%- if product != blank -%}
 
           <!-- Product image with "+" trigger button -->
-          <div class="cpg__card-img-wrap">
+          <div class="cpg-card__img-wrap">
             {%- if product.featured_image -%}
               {{
                 product.featured_image
                 | image_url: width: 600
                 | image_tag:
-                  class: 'cpg__card-img',
+                  class: 'cpg-card__img',
                   loading: 'lazy',
                   alt: product.title | escape
               }}
             {%- else -%}
               <!-- Placeholder when no image is set -->
-              <div class="cpg__card-img cpg__card-img--placeholder">
-                {{ 'product-1' | placeholder_svg_tag: 'cpg__placeholder-svg' }}
+              <div class="cpg-card__img cpg-card__img--placeholder">
+                {{ 'product-1' | placeholder_svg_tag: 'cpg-card__placeholder-svg' }}
               </div>
             {%- endif -%}
 
-            <!-- "+" trigger button — opens the popup -->
+            <!-- "+" trigger — passes handle to JS for API fetch -->
             <button
-              class="cpg__trigger"
+              class="cpg-card__trigger"
+              type="button"
               aria-label="Quick view {{ product.title | escape }}"
-              data-product-handle="{{ product.handle }}"
-              data-product-url="{{ product.url }}"
-              data-product-title="{{ product.title | escape }}"
-              data-product-price="{{ product.price | money }}"
-              data-product-description="{{ product.description | strip_html | truncate: 200 | escape }}"
-              data-product-image="{{ product.featured_image | image_url: width: 400 }}"
-              data-product-variants="{{ product.variants_json | escape }}"
-              data-product-options="{{ product.options_with_values | json | escape }}"
-            >
-              <span aria-hidden="true">+</span>
-            </button>
+              data-handle="{{ product.handle }}"
+            >+</button>
+          </div>
+
+          <div class="cpg-card__info">
+            <h3 class="cpg-card__name">{{ product.title }}</h3>
+            <p class="cpg-card__price">{{ product.price | money }}</p>
           </div>
 
         {%- else -%}
 
           <!-- Empty block placeholder (shown in customizer before product is selected) -->
-          <div class="cpg__card-img-wrap cpg__card-img-wrap--empty">
-            <div class="cpg__card-img cpg__card-img--placeholder">
-              {{ 'product-1' | placeholder_svg_tag: 'cpg__placeholder-svg' }}
+          <div class="cpg-card__img-wrap cpg-card__img-wrap--empty">
+            <div class="cpg-card__img cpg-card__img--placeholder">
+              {{ 'product-1' | placeholder_svg_tag: 'cpg-card__placeholder-svg' }}
             </div>
-            <button class="cpg__trigger cpg__trigger--disabled" disabled aria-label="Select a product in the customizer">
-              <span aria-hidden="true">+</span>
-            </button>
+          </div>
+          <div class="cpg-card__info">
+            <h3 class="cpg-card__name">Example Product</h3>
+            <p class="cpg-card__price">{{ 1999 | money }}</p>
           </div>
 
         {%- endif -%}
@@ -102,11 +107,15 @@
     {%- assign remaining = 6 | minus: section.blocks.size -%}
     {%- if remaining > 0 -%}
       {%- for i in (1..remaining) -%}
-        <div class="cpg__card cpg__card--empty" aria-hidden="true">
-          <div class="cpg__card-img-wrap cpg__card-img-wrap--empty">
-            <div class="cpg__card-img cpg__card-img--placeholder">
-              {{ 'product-1' | placeholder_svg_tag: 'cpg__placeholder-svg' }}
+        <div class="cpg-card cpg-card--empty" aria-hidden="true">
+          <div class="cpg-card__img-wrap cpg-card__img-wrap--empty">
+            <div class="cpg-card__img cpg-card__img--placeholder">
+              {{ 'product-1' | placeholder_svg_tag: 'cpg-card__placeholder-svg' }}
             </div>
+          </div>
+          <div class="cpg-card__info">
+            <h3 class="cpg-card__name">Add Product</h3>
+            <p class="cpg-card__price">{{ 0 | money }}</p>
           </div>
         </div>
       {%- endfor -%}
@@ -122,20 +131,20 @@
 ============================================================ -->
 <div
   class="cpg-popup"
-  id="cpg-popup-{{ section.id }}"
+  id="cpg-popup-custom-product-grid"
   role="dialog"
   aria-modal="true"
   aria-label="Product quick view"
   aria-hidden="true"
 >
   <!-- Backdrop — click to close -->
-  <div class="cpg-popup__backdrop" id="cpg-backdrop-{{ section.id }}"></div>
+  <div class="cpg-popup__backdrop" id="cpg-backdrop-custom-product-grid"></div>
 
   <!-- Modal card -->
   <div class="cpg-popup__card" role="document">
 
     <!-- Close button -->
-    <button class="cpg-popup__close" aria-label="Close product popup" id="cpg-close-{{ section.id }}">
+    <button class="cpg-popup__close" aria-label="Close product popup" id="cpg-close-custom-product-grid">
       &#x2715;
     </button>
 
@@ -143,7 +152,7 @@
     <div class="cpg-popup__img-col">
       <img
         class="cpg-popup__img"
-        id="cpg-popup-img-{{ section.id }}"
+        id="cpg-img-custom-product-grid"
         src=""
         alt=""
         width="400"
@@ -155,23 +164,23 @@
     <div class="cpg-popup__info-col">
 
       <!-- Name & price -->
-      <h3 class="cpg-popup__title" id="cpg-popup-title-{{ section.id }}"></h3>
-      <p class="cpg-popup__price" id="cpg-popup-price-{{ section.id }}"></p>
+      <h3 class="cpg-popup__title" id="cpg-title-custom-product-grid"></h3>
+      <p class="cpg-popup__price" id="cpg-price-custom-product-grid"></p>
 
       <!-- Description -->
-      <p class="cpg-popup__desc" id="cpg-popup-desc-{{ section.id }}"></p>
+      <p class="cpg-popup__desc" id="cpg-desc-custom-product-grid"></p>
 
       <!-- Color variant pills -->
-      <div class="cpg-popup__option-group" id="cpg-color-group-{{ section.id }}">
+      <div class="cpg-popup__option-group" id="cpg-clr-grp-custom-product-grid">
         <p class="cpg-popup__option-label">Color</p>
-        <div class="cpg-popup__pills" id="cpg-color-pills-{{ section.id }}" role="radiogroup" aria-label="Select color"></div>
+        <div class="cpg-popup__pills" id="cpg-clr-custom-product-grid" role="radiogroup" aria-label="Select color"></div>
       </div>
 
       <!-- Size dropdown -->
-      <div class="cpg-popup__option-group" id="cpg-size-group-{{ section.id }}">
+      <div class="cpg-popup__option-group" id="cpg-sz-grp-custom-product-grid">
         <p class="cpg-popup__option-label">Size</p>
         <div class="cpg-popup__select-wrap">
-          <select class="cpg-popup__select" id="cpg-size-select-{{ section.id }}" aria-label="Choose your size">
+          <select class="cpg-popup__select" id="cpg-sz-custom-product-grid" aria-label="Choose your size">
             <option value="">Choose your size</option>
           </select>
           <span class="cpg-popup__select-arrow" aria-hidden="true">&#x2304;</span>
@@ -179,11 +188,11 @@
       </div>
 
       <!-- Feedback message (success / error) -->
-      <p class="cpg-popup__feedback" id="cpg-feedback-{{ section.id }}" role="alert" aria-live="polite"></p>
+      <p class="cpg-popup__feedback" id="cpg-feedback-custom-product-grid" role="alert" aria-live="polite"></p>
 
       <!-- Add to Cart button -->
-      <button class="cpg-popup__atc" id="cpg-atc-{{ section.id }}" aria-label="Add to cart">
-        <span class="cpg-popup__atc-slide" aria-hidden="true"></span>
+      <button class="cpg-popup__atc" id="cpg-atc-custom-product-grid" aria-label="Add to cart">
+        <span class="cpg-popup__atc-fill" aria-hidden="true"></span>
         <span class="cpg-popup__atc-label">ADD TO CART</span>
         <span class="cpg-popup__atc-arrow" aria-hidden="true">&#x2192;</span>
       </button>
@@ -191,920 +200,6 @@
     </div>
   </div>
 </div>
-
-<!-- ============================================================
-     STYLES
-============================================================ -->
-<style>
-  /* ----------------------------------------------------------
-     CSS Custom Properties
-  ---------------------------------------------------------- */
-  #cpg-{{ section.id }},
-  #cpg-popup-{{ section.id }} {
-    --cpg-black:      #000000;
-    --cpg-white:      #ffffff;
-    --cpg-yellow:     #f5e642;
-    --cpg-grey:       #f4f4f4;
-    --cpg-border:     #e0e0e0;
-    --cpg-text-muted: #555555;
-    --cpg-font:       'Helvetica Neue', Helvetica, Arial, sans-serif;
-    --cpg-ease:       cubic-bezier(0.4, 0, 0.2, 1);
-    --cpg-dur:        0.35s;
-    --cpg-gap:        8px;
-  }
-
-  /* ----------------------------------------------------------
-     GRID SECTION
-  ---------------------------------------------------------- */
-  .cpg {
-    font-family: var(--cpg-font);
-    padding: 0 40px 60px;
-    background-color: var(--cpg-white);
-    margin: 0 !important;
-  }
-
-  /* Section header */
-  .cpg__header {
-    padding: 48px 0 32px;
-  }
-
-  .cpg__eyebrow {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--cpg-text-muted);
-    margin: 0 0 12px;
-  }
-
-  .cpg__heading {
-    font-size: clamp(24px, 3vw, 36px);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--cpg-black);
-    margin: 0;
-  }
-
-  /* Grid — 3 columns on desktop */
-  .cpg__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--cpg-gap);
-  }
-
-  /* Card */
-  .cpg__card {
-    position: relative;
-    overflow: hidden;
-    background-color: var(--cpg-grey);
-    aspect-ratio: 3 / 4;
-    cursor: pointer;
-  }
-
-  .cpg__card-img-wrap {
-    position: relative;
-    width: 100%;
-    height: 100%;
-  }
-
-  .cpg__card-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.5s var(--cpg-ease);
-  }
-
-  /* Subtle zoom on card hover */
-  .cpg__card:hover .cpg__card-img {
-    transform: scale(1.04);
-  }
-
-  /* "+" trigger button — circle in center of image */
-  .cpg__trigger {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.85);
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background-color: rgba(255,255,255,0.92);
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: 300;
-    color: var(--cpg-black);
-    opacity: 0;
-    transition: opacity var(--cpg-dur) var(--cpg-ease),
-                transform var(--cpg-dur) var(--cpg-ease);
-    z-index: 2;
-  }
-
-  /* Show "+" on card hover */
-  .cpg__card:hover .cpg__trigger {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-
-  .cpg__trigger:focus-visible {
-    outline: 3px solid var(--cpg-yellow);
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-
-  .cpg__trigger--disabled {
-    cursor: not-allowed;
-  }
-
-  /* Placeholder card */
-  .cpg__card-img--placeholder {
-    background-color: #e8e8e8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .cpg__placeholder-svg {
-    width: 60px;
-    height: 60px;
-    opacity: 0.3;
-  }
-
-  /* ----------------------------------------------------------
-     POPUP MODAL
-  ---------------------------------------------------------- */
-
-  /* Backdrop */
-  .cpg-popup {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  /* Show state */
-  .cpg-popup.is-open {
-    display: flex;
-  }
-
-  .cpg-popup__backdrop {
-    position: absolute;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.55);
-    animation: cpg-fade-in 0.25s var(--cpg-ease) forwards;
-  }
-
-  /* Modal card */
-  .cpg-popup__card {
-    position: relative;
-    background-color: var(--cpg-white);
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    max-width: 760px;
-    max-height: 90vh;
-    overflow-y: auto;
-    border-radius: 2px;
-    z-index: 1;
-    animation: cpg-slide-up 0.32s var(--cpg-ease) forwards;
-    font-family: var(--cpg-font);
-  }
-
-  /* Close button */
-  .cpg-popup__close {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 32px;
-    height: 32px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: 18px;
-    color: var(--cpg-black);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;
-    transition: opacity 0.2s;
-  }
-
-  .cpg-popup__close:hover {
-    opacity: 0.5;
-  }
-
-  /* Image column */
-  .cpg-popup__img-col {
-    flex: 0 0 45%;
-    max-width: 45%;
-    overflow: hidden;
-    background-color: var(--cpg-grey);
-  }
-
-  .cpg-popup__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  /* Info column */
-  .cpg-popup__info-col {
-    flex: 1;
-    padding: 32px 28px 32px 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    overflow-y: auto;
-  }
-
-  /* Title */
-  .cpg-popup__title {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--cpg-black);
-    margin: 0;
-    padding-right: 32px; /* space for close btn */
-    line-height: 1.3;
-  }
-
-  /* Price */
-  .cpg-popup__price {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--cpg-black);
-    margin: 0;
-  }
-
-  /* Description */
-  .cpg-popup__desc {
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--cpg-text-muted);
-    margin: 0;
-  }
-
-  /* Option group (Color / Size) */
-  .cpg-popup__option-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .cpg-popup__option-label {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--cpg-black);
-    margin: 0;
-  }
-
-  /* Color pills */
-  .cpg-popup__pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .cpg-popup__pill {
-    padding: 10px 18px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--cpg-black);
-    background-color: var(--cpg-white);
-    border: 1px solid var(--cpg-border);
-    cursor: pointer;
-    transition: border-color 0.2s, background-color 0.2s;
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  /* Selected pill — bold left border (matches Figma design) */
-  .cpg-popup__pill.is-selected {
-    border-left: 3px solid var(--cpg-black);
-    font-weight: 700;
-  }
-
-  .cpg-popup__pill:hover:not(.is-selected) {
-    border-color: #999;
-  }
-
-  /* Size dropdown */
-  .cpg-popup__select-wrap {
-    position: relative;
-  }
-
-  .cpg-popup__select {
-    width: 100%;
-    padding: 12px 40px 12px 14px;
-    font-size: 13px;
-    font-family: var(--cpg-font);
-    color: var(--cpg-black);
-    background-color: var(--cpg-white);
-    border: 1px solid var(--cpg-border);
-    border-radius: 0;
-    appearance: none;
-    -webkit-appearance: none;
-    cursor: pointer;
-    outline: none;
-  }
-
-  .cpg-popup__select:focus {
-    border-color: var(--cpg-black);
-  }
-
-  .cpg-popup__select-arrow {
-    position: absolute;
-    right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 18px;
-    pointer-events: none;
-    color: var(--cpg-black);
-  }
-
-  /* Feedback message */
-  .cpg-popup__feedback {
-    font-size: 13px;
-    font-weight: 600;
-    margin: 0;
-    min-height: 20px;
-    color: var(--cpg-black);
-  }
-
-  .cpg-popup__feedback.is-error {
-    color: #c0392b;
-  }
-
-  .cpg-popup__feedback.is-success {
-    color: #27ae60;
-  }
-
-  /* Add to Cart button — same slide animation as banner buttons */
-  .cpg-popup__atc {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    padding: 18px 24px;
-    font-family: var(--cpg-font);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--cpg-white);
-    background-color: var(--cpg-black);
-    border: none;
-    cursor: pointer;
-    overflow: hidden;
-    transition: color var(--cpg-dur) var(--cpg-ease);
-    margin-top: auto;
-  }
-
-  .cpg-popup__atc-slide {
-    position: absolute;
-    inset: 0;
-    background-color: var(--cpg-yellow);
-    transform: translateX(-101%);
-    transition: transform var(--cpg-dur) var(--cpg-ease);
-    z-index: 0;
-    will-change: transform;
-  }
-
-  .cpg-popup__atc-label,
-  .cpg-popup__atc-arrow {
-    position: relative;
-    z-index: 1;
-  }
-
-  .cpg-popup__atc:hover .cpg-popup__atc-slide {
-    transform: translateX(0);
-  }
-
-  .cpg-popup__atc:hover {
-    color: var(--cpg-black);
-  }
-
-  .cpg-popup__atc:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .cpg-popup__atc:disabled:hover .cpg-popup__atc-slide {
-    transform: translateX(-101%);
-  }
-
-  .cpg-popup__atc:disabled:hover {
-    color: var(--cpg-white);
-  }
-
-  /* ----------------------------------------------------------
-     ANIMATIONS
-  ---------------------------------------------------------- */
-  @keyframes cpg-fade-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
-
-  @keyframes cpg-slide-up {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0);    }
-  }
-
-  /* ----------------------------------------------------------
-     RESPONSIVE
-  ---------------------------------------------------------- */
-
-  /* Tablet: 2 columns */
-  @media screen and (max-width: 900px) {
-    .cpg__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  /* Mobile */
-  @media screen and (max-width: 600px) {
-    .cpg {
-      padding: 0 16px 40px;
-    }
-
-    .cpg__header {
-      padding: 32px 0 24px;
-    }
-
-    /* Single column on very small screens */
-    .cpg__grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-
-    /* Popup stacks vertically on mobile */
-    .cpg-popup__card {
-      flex-direction: column;
-      max-height: 95vh;
-    }
-
-    .cpg-popup__img-col {
-      flex: 0 0 240px;
-      max-width: 100%;
-      max-height: 240px;
-    }
-
-    .cpg-popup__info-col {
-      padding: 20px 16px 20px;
-    }
-
-    .cpg-popup__title {
-      font-size: 17px;
-    }
-  }
-</style>
-
-<!-- ============================================================
-     JAVASCRIPT
-     Handles:
-       1. Fetch product data from /products/{handle}.js (Shopify JSON)
-       2. Populate popup with name, price, description, variants
-       3. Color pill selection
-       4. Size dropdown population
-       5. Add to Cart via /cart/add.js (Shopify AJAX Cart API)
-       6. ⚠️ Auto-add "Soft Winter Jacket" if variant = Black + Medium
-       7. Popup open / close / keyboard trap
-     No jQuery — 100% vanilla JavaScript.
-============================================================ -->
-<script>
-(function () {
-  'use strict';
-
-  /* --------------------------------------------------------
-     DOM references (scoped to this section instance)
-  -------------------------------------------------------- */
-  const sectionId     = '{{ section.id }}';
-  const popup         = document.getElementById('cpg-popup-' + sectionId);
-  const backdrop      = document.getElementById('cpg-backdrop-' + sectionId);
-  const closeBtn      = document.getElementById('cpg-close-' + sectionId);
-  const popupImg      = document.getElementById('cpg-popup-img-' + sectionId);
-  const popupTitle    = document.getElementById('cpg-popup-title-' + sectionId);
-  const popupPrice    = document.getElementById('cpg-popup-price-' + sectionId);
-  const popupDesc     = document.getElementById('cpg-popup-desc-' + sectionId);
-  const colorPills    = document.getElementById('cpg-color-pills-' + sectionId);
-  const colorGroup    = document.getElementById('cpg-color-group-' + sectionId);
-  const sizeSelect    = document.getElementById('cpg-size-select-' + sectionId);
-  const sizeGroup     = document.getElementById('cpg-size-group-' + sectionId);
-  const atcBtn        = document.getElementById('cpg-atc-' + sectionId);
-  const feedbackEl    = document.getElementById('cpg-feedback-' + sectionId);
-
-  /* --------------------------------------------------------
-     State — tracks currently selected options
-  -------------------------------------------------------- */
-  let currentProduct  = null;  // Full product JSON from Shopify
-  let selectedColor   = null;  // Currently selected color value
-  let selectedSize    = null;  // Currently selected size value
-
-  /**
-   * --------------------------------------------------------
-   * FETCH product data from Shopify's product JSON endpoint.
-   * Returns the full product object including all variants.
-   * @param {string} handle — Shopify product handle
-   * @returns {Promise<Object>} — Shopify product object
-   * --------------------------------------------------------
-   */
-  async function fetchProduct(handle) {
-    const response = await fetch('/products/' + handle + '.js');
-    if (!response.ok) {
-      throw new Error('Failed to fetch product: ' + handle + ' (HTTP ' + response.status + ')');
-    }
-    return response.json();
-  }
-
-  /**
-   * --------------------------------------------------------
-   * OPEN POPUP — triggered when "+" is clicked on a card.
-   * Fetches fresh product data, then populates the modal.
-   * @param {string} handle — Shopify product handle
-   * --------------------------------------------------------
-   */
-  async function openPopup(handle) {
-    try {
-      // Show popup immediately with loading state
-      setPopupLoading(true);
-      showPopup();
-
-      // Fetch live product data from Shopify
-      currentProduct = await fetchProduct(handle);
-
-      // Reset previous selections
-      selectedColor = null;
-      selectedSize  = null;
-
-      // Populate the popup fields
-      populatePopup(currentProduct);
-
-    } catch (err) {
-      console.error('[cpg] Error loading product:', err);
-      setFeedback('Could not load product. Please try again.', 'error');
-    } finally {
-      setPopupLoading(false);
-    }
-  }
-
-  /**
-   * --------------------------------------------------------
-   * POPULATE POPUP — fills all fields with product data.
-   * Dynamically builds color pills and size options from
-   * the product's variant option values.
-   * @param {Object} product — Shopify product JSON object
-   * --------------------------------------------------------
-   */
-  function populatePopup(product) {
-    // Basic info
-    popupImg.src   = product.featured_image || '';
-    popupImg.alt   = product.title;
-    popupTitle.textContent = product.title;
-    popupPrice.textContent = formatMoney(product.price);
-    popupDesc.textContent  = stripHtml(product.description).substring(0, 200);
-
-    // Clear previous feedback
-    setFeedback('', '');
-
-    // Build option selectors from product options
-    buildColorPills(product);
-    buildSizeSelect(product);
-  }
-
-  /**
-   * --------------------------------------------------------
-   * BUILD COLOR PILLS
-   * Finds the "Color" option in the product's options array
-   * and renders pill buttons for each value.
-   * @param {Object} product
-   * --------------------------------------------------------
-   */
-  function buildColorPills(product) {
-    colorPills.innerHTML = '';
-
-    // Find which option position is "Color" (case-insensitive)
-    const colorOption = product.options.find(function (opt) {
-      return opt.toLowerCase() === 'color';
-    });
-
-    if (!colorOption) {
-      colorGroup.style.display = 'none';
-      return;
-    }
-
-    colorGroup.style.display = 'flex';
-
-    // Collect unique color values from all variants
-    const colorIndex  = product.options.indexOf(colorOption);
-    const colorValues = [...new Set(
-      product.variants.map(function (v) { return v.options[colorIndex]; })
-    )];
-
-    // Render a pill for each unique color
-    colorValues.forEach(function (colorValue) {
-      const pill = document.createElement('button');
-      pill.className    = 'cpg-popup__pill';
-      pill.textContent  = colorValue;
-      pill.type         = 'button';
-      pill.setAttribute('role', 'radio');
-      pill.setAttribute('aria-checked', 'false');
-      pill.dataset.value = colorValue;
-
-      pill.addEventListener('click', function () {
-        // Deselect all pills
-        colorPills.querySelectorAll('.cpg-popup__pill').forEach(function (p) {
-          p.classList.remove('is-selected');
-          p.setAttribute('aria-checked', 'false');
-        });
-        // Select this pill
-        pill.classList.add('is-selected');
-        pill.setAttribute('aria-checked', 'true');
-        selectedColor = colorValue;
-        setFeedback('', '');
-      });
-
-      colorPills.appendChild(pill);
-    });
-  }
-
-  /**
-   * --------------------------------------------------------
-   * BUILD SIZE SELECT
-   * Finds the "Size" option and populates the dropdown.
-   * @param {Object} product
-   * --------------------------------------------------------
-   */
-  function buildSizeSelect(product) {
-    // Clear previous options, keep default placeholder
-    sizeSelect.innerHTML = '<option value="">Choose your size</option>';
-
-    // Find which option position is "Size" (case-insensitive)
-    const sizeOption = product.options.find(function (opt) {
-      return opt.toLowerCase() === 'size';
-    });
-
-    if (!sizeOption) {
-      sizeGroup.style.display = 'none';
-      return;
-    }
-
-    sizeGroup.style.display = 'flex';
-
-    const sizeIndex  = product.options.indexOf(sizeOption);
-    const sizeValues = [...new Set(
-      product.variants.map(function (v) { return v.options[sizeIndex]; })
-    )];
-
-    sizeValues.forEach(function (sizeValue) {
-      const opt = document.createElement('option');
-      opt.value       = sizeValue;
-      opt.textContent = sizeValue;
-      sizeSelect.appendChild(opt);
-    });
-
-    // Update state when size changes
-    sizeSelect.addEventListener('change', function () {
-      selectedSize = this.value || null;
-      setFeedback('', '');
-    });
-  }
-
-  /**
-   * --------------------------------------------------------
-   * FIND VARIANT — matches selected color + size to a variant ID.
-   * Falls back gracefully if options don't exist.
-   * @param {Object} product
-   * @param {string|null} color
-   * @param {string|null} size
-   * @returns {Object|null} — matching variant or null
-   * --------------------------------------------------------
-   */
-  function findMatchingVariant(product, color, size) {
-    return product.variants.find(function (variant) {
-      const hasColor = !color || variant.options.some(function (opt) {
-        return opt.toLowerCase() === color.toLowerCase();
-      });
-      const hasSize  = !size || variant.options.some(function (opt) {
-        return opt.toLowerCase() === size.toLowerCase();
-      });
-      return hasColor && hasSize;
-    }) || null;
-  }
-
-  /**
-   * --------------------------------------------------------
-   * ADD TO CART — posts items to Shopify's cart/add.js endpoint.
-   * @param {Array<Object>} items — array of { id, quantity } objects
-   * @returns {Promise<Object>} — Shopify cart response
-   * --------------------------------------------------------
-   */
-  async function addToCart(items) {
-    const response = await fetch('/cart/add.js', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ items: items })
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.description || 'Failed to add to cart');
-    }
-
-    return response.json();
-  }
-
-  /**
-   * --------------------------------------------------------
-   * FIND "SOFT WINTER JACKET" variant ID.
-   * Fetches the product by handle and returns the first
-   * available variant ID. Used for the special auto-add rule.
-   * @returns {Promise<number|null>}
-   * --------------------------------------------------------
-   */
-  async function getSoftWinterJacketVariantId() {
-    try {
-      const product = await fetchProduct('soft-winter-jacket');
-      if (product && product.variants && product.variants.length > 0) {
-        return product.variants[0].id;
-      }
-    } catch (err) {
-      // If the product doesn't exist, silently fail — don't block the main ATC
-      console.warn('[cpg] Could not find Soft Winter Jacket:', err.message);
-    }
-    return null;
-  }
-
-  /**
-   * --------------------------------------------------------
-   * HANDLE ADD TO CART CLICK
-   * Validates selection → finds variant → posts to cart.
-   * ⚠️ Special Rule: If selected options include BOTH
-   * "Black" (color) AND "Medium" (size), also adds
-   * "Soft Winter Jacket" to the cart automatically.
-   * --------------------------------------------------------
-   */
-  async function handleAddToCart() {
-    if (!currentProduct) return;
-
-    // Validation — require at least a variant to add
-    if (!selectedColor && currentProduct.options.includes('Color')) {
-      setFeedback('Please select a color.', 'error');
-      return;
-    }
-    if (!selectedSize && currentProduct.options.includes('Size')) {
-      setFeedback('Please select a size.', 'error');
-      return;
-    }
-
-    // Find the matching variant
-    const variant = findMatchingVariant(currentProduct, selectedColor, selectedSize);
-
-    if (!variant) {
-      setFeedback('This combination is unavailable.', 'error');
-      return;
-    }
-
-    // Build the base cart items array
-    const itemsToAdd = [{ id: variant.id, quantity: 1 }];
-
-    /* ----------------------------------------------------------
-       ⚠️ SPECIAL RULE:
-       If the selected variant has BOTH Color = "Black"
-       AND Size = "Medium", also add "Soft Winter Jacket".
-    ---------------------------------------------------------- */
-    const colorIsBlack  = selectedColor && selectedColor.toLowerCase() === 'black';
-    const sizeIsMedium  = selectedSize  && selectedSize.toLowerCase()  === 'm' || selectedSize && selectedSize.toLowerCase() === 'medium';
-
-    if (colorIsBlack && sizeIsMedium) {
-      const jacketVariantId = await getSoftWinterJacketVariantId();
-      if (jacketVariantId) {
-        itemsToAdd.push({ id: jacketVariantId, quantity: 1 });
-        console.log('[cpg] Auto-adding Soft Winter Jacket (Black + Medium rule triggered)');
-      }
-    }
-
-    // Disable button while request is in flight
-    atcBtn.disabled = true;
-    setFeedback('Adding to cart...', '');
-
-    try {
-      await addToCart(itemsToAdd);
-
-      // Success feedback
-      const autoAdded = itemsToAdd.length > 1 ? ' + Soft Winter Jacket added!' : '';
-      setFeedback('Added to cart!' + autoAdded, 'success');
-
-      // Refresh the cart count in Dawn's header (if present)
-      document.dispatchEvent(new CustomEvent('cart:updated'));
-
-    } catch (err) {
-      console.error('[cpg] Add to cart error:', err);
-      setFeedback(err.message || 'Could not add to cart. Please try again.', 'error');
-    } finally {
-      atcBtn.disabled = false;
-    }
-  }
-
-  /* --------------------------------------------------------
-     POPUP OPEN / CLOSE HELPERS
-  -------------------------------------------------------- */
-
-  /** Show the popup modal and trap focus inside it */
-  function showPopup() {
-    popup.classList.add('is-open');
-    popup.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden'; // prevent background scroll
-    // Move focus into popup for accessibility
-    closeBtn.focus();
-  }
-
-  /** Hide the popup modal and restore scroll */
-  function closePopup() {
-    popup.classList.remove('is-open');
-    popup.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    currentProduct = null;
-  }
-
-  /** Show/hide a loading state while product data is fetching */
-  function setPopupLoading(loading) {
-    atcBtn.disabled    = loading;
-    popupTitle.textContent = loading ? 'Loading...' : '';
-    popupPrice.textContent = '';
-    popupDesc.textContent  = '';
-    colorPills.innerHTML   = '';
-    sizeSelect.innerHTML   = '<option value="">Choose your size</option>';
-  }
-
-  /**
-   * Set the feedback message text and style.
-   * @param {string} msg    — message to display
-   * @param {string} type   — 'success' | 'error' | ''
-   */
-  function setFeedback(msg, type) {
-    feedbackEl.textContent = msg;
-    feedbackEl.className   = 'cpg-popup__feedback';
-    if (type) feedbackEl.classList.add('is-' + type);
-  }
-
-  /* --------------------------------------------------------
-     UTILITY HELPERS
-  -------------------------------------------------------- */
-
-  /** Format Shopify price (cents integer) to currency string */
-  function formatMoney(cents) {
-    return (cents / 100).toFixed(2).replace('.', ',') + '€';
-  }
-
-  /** Strip HTML tags from a string */
-  function stripHtml(html) {
-    const tmp = document.createElement('div');
-    tmp.innerHTML = html;
-    return tmp.textContent || tmp.innerText || '';
-  }
-
-  /* --------------------------------------------------------
-     EVENT LISTENERS
-  -------------------------------------------------------- */
-
-  // "+" trigger buttons on each product card
-  document.querySelectorAll('#cpg-{{ section.id }} .cpg__trigger:not(.cpg__trigger--disabled)')
-    .forEach(function (trigger) {
-      trigger.addEventListener('click', function () {
-        const handle = this.dataset.productHandle;
-        if (handle) openPopup(handle);
-      });
-    });
-
-  // Close button
-  closeBtn.addEventListener('click', closePopup);
-
-  // Backdrop click to close
-  backdrop.addEventListener('click', closePopup);
-
-  // Escape key to close
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && popup.classList.contains('is-open')) {
-      closePopup();
-    }
-  });
-
-  // Add to Cart button
-  atcBtn.addEventListener('click', handleAddToCart);
-
-})();
-</script>
 
 {% schema %}
 {
